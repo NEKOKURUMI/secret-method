@@ -23,7 +23,13 @@ app.use(express.json({ limit: '1mb' }));
 // the browser's cross-origin Worker restriction seen with unpkg imports.
 app.use('/vendor/ffmpeg', express.static(path.join(APP_DIR, 'node_modules/@ffmpeg/ffmpeg/dist/esm')));
 app.use('/vendor/ffmpeg-util', express.static(path.join(APP_DIR, 'node_modules/@ffmpeg/util/dist/esm')));
-app.use('/vendor/ffmpeg-core', express.static(path.join(APP_DIR, 'node_modules/@ffmpeg/core/dist/umd')));
+app.use('/vendor/ffmpeg-core', express.static(path.join(APP_DIR, 'node_modules/@ffmpeg/core/dist/umd'), {
+  setHeaders(res, filePath) {
+    if (filePath.endsWith('.wasm')) res.setHeader('Content-Type', 'application/wasm');
+    if (filePath.endsWith('.js')) res.setHeader('Content-Type', 'text/javascript; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache');
+  }
+}));
 
 
 
