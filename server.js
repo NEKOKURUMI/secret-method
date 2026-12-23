@@ -12,14 +12,12 @@ const scrypt = promisify(scryptCallback);
 dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 3000;
-// Resolve files relative to server.js, not the process working directory.
-// This avoids ENOENT when Render starts the service from a different directory.
 const APP_DIR = path.dirname(fileURLToPath(import.meta.url));
-const PUBLIC_DIR = path.join(APP_DIR, 'public');
+const INDEX_FILE = path.join(APP_DIR, 'index.html');
 const API_BASE = 'https://zernio.com/api/v1';
 const upload = multer({ dest: os.tmpdir(), limits: { fileSize: 5 * 1024 * 1024 * 1024, files: 1 } });
 app.use(express.json({ limit: '1mb' }));
-app.use(express.static(PUBLIC_DIR));
+
 
 // Lightweight single-instance account system. Passwords are scrypt-hashed; session IDs are HttpOnly cookies.
 const dataDir = process.env.DATA_DIR || path.join(APP_DIR, 'data');
@@ -39,8 +37,8 @@ app.post('/api/auth/login', authRateLimit, async (req, res) => { try { const ema
 app.get('/api/auth/me', (req, res) => { const u = currentUser(req); res.json({ user: u ? { id: u.id, email: u.email } : null }); });
 app.post('/api/auth/logout', (req, res) => { const token = cookie(req, 'sm_session'); if (token) sessions.delete(token); res.setHeader('Set-Cookie', `sm_session=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`); res.json({ ok: true }); });
 // Serve the editor at the root.
-app.get('/', (_req, res) => res.sendFile(path.join(PUBLIC_DIR, 'index.html')));
-app.get(/^\/(upload|editor|effects|ai-tools|tiktok|history)\/?$/, (_req, res) => res.sendFile(path.join(PUBLIC_DIR, 'index.html')));
+app.get('/', (_req, res) => res.sendFile(INDEX_FILE));
+app.get(/^\/(upload|editor|effects|ai-tools|tiktok|history)\/?$/, (_req, res) => res.sendFile(INDEX_FILE));
 
 function authHeaders(extra = {}) {
   if (!process.env.ZERNIO_API_KEY) throw new Error('Server is missing ZERNIO_API_KEY. Add it to the hosting environment variables.');
