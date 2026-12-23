@@ -18,6 +18,14 @@ const API_BASE = 'https://zernio.com/api/v1';
 const upload = multer({ dest: os.tmpdir(), limits: { fileSize: 5 * 1024 * 1024 * 1024, files: 1 } });
 app.use(express.json({ limit: '1mb' }));
 
+// Serve FFmpeg's ESM modules from this origin. The FFmpeg package creates
+// a module Worker relative to worker.js; hosting it on the same origin avoids
+// the browser's cross-origin Worker restriction seen with unpkg imports.
+app.use('/vendor/ffmpeg', express.static(path.join(APP_DIR, 'node_modules/@ffmpeg/ffmpeg/dist/esm')));
+app.use('/vendor/ffmpeg-util', express.static(path.join(APP_DIR, 'node_modules/@ffmpeg/util/dist/esm')));
+app.use('/vendor/ffmpeg-core', express.static(path.join(APP_DIR, 'node_modules/@ffmpeg/core/dist/umd')));
+
+
 
 // Lightweight single-instance account system. Passwords are scrypt-hashed; session IDs are HttpOnly cookies.
 const dataDir = process.env.DATA_DIR || path.join(APP_DIR, 'data');
